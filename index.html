@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImageForge — Image Converter & Compressor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23e94444'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='34'>🔄</text></svg>">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f0f5;color:#1a1a1a;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+
+/* NAV */
+nav{background:#fff;border-bottom:1px solid #e0e0e0;width:100%}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-logo{display:flex;align-items:center;gap:6px;text-decoration:none;font-size:20px;font-weight:800;color:#1a1a1a;letter-spacing:-0.5px;white-space:nowrap}
+.nav-logo .ico{width:32px;height:32px;border-radius:8px;background:#e94444;display:flex;align-items:center;justify-content:center;font-size:17px}
+.nav-links{display:flex;align-items:center;gap:0;flex:1;justify-content:center}
+.nav-link{font-size:12px;font-weight:600;color:#555;text-decoration:none;padding:8px 14px;letter-spacing:0.2px;white-space:nowrap;text-transform:uppercase;transition:color 0.15s;cursor:pointer;border:none;background:none;font-family:'Inter',sans-serif}
+.nav-link:hover{color:#e94444}
+.nav-link.active{color:#e94444}
+.nav-right{display:flex;align-items:center;gap:10px}
+
+
+/* PAGE */
+.page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:52px 32px 60px;text-align:center;max-width:1100px;margin:0 auto;width:100%}
+.page h1{font-size:clamp(26px,3.5vw,38px);font-weight:700;color:#1a1a1a;margin-bottom:8px;letter-spacing:-0.4px}
+.page .sub{font-size:15px;color:#666;margin-bottom:32px}
+
+/* UPLOAD AREA */
+.upload-section{width:100%;max-width:100%}
+.upload-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#e94444;color:#fff;font-size:16px;font-weight:600;padding:17px 48px;border-radius:12px;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:background 0.15s,transform 0.1s}
+.upload-btn:hover{background:#d43c3c;transform:translateY(-1px)}
+.drop-hint{font-size:13px;color:#999;margin-bottom:28px}
+#file-input{display:none}
+
+/* FORMAT INFO TABLE */
+.format-info{background:#fff;border-radius:14px;border:1px solid #e0e0e0;padding:28px 32px;max-width:100%;width:100%;margin:48px auto 0;box-shadow:0 1px 6px rgba(0,0,0,0.05);text-align:left}
+.format-info h3{font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:18px}
+.fmt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fmt-card{background:#f8f8f8;border-radius:10px;border:1px solid #ebebeb;padding:12px 14px}
+.fmt-card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fmt-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:5px;letter-spacing:0.3px;flex-shrink:0}
+.fmt-arrow{font-size:13px;color:#e94444;font-weight:700}
+.fmt-target{font-size:12px;font-weight:700;color:#1a1a1a}
+.fmt-desc{font-size:11px;color:#888;line-height:1.5}
+.badge-r{background:#fee2e2;color:#b91c1c}
+.badge-b{background:#dbeafe;color:#1d4ed8}
+.badge-g{background:#d1fae5;color:#065f46}
+.badge-p{background:#ede9fe;color:#5b21b6}
+.badge-o{background:#ffedd5;color:#c2410c}
+.badge-y{background:#fef9c3;color:#854d0e}
+
+/* COMPRESS INFO */
+.compress-info{background:#fff;border-radius:14px;border:1px solid #e0e0e0;padding:24px;max-width:700px;width:100%;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,0.05);text-align:left}
+.compress-info h3{font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px}
+.compress-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.compress-grid{grid-template-columns:1fr}}
+.compress-card{background:#f8f8f8;border-radius:10px;border:1px solid #ebebeb;padding:14px}
+.compress-card-icon{font-size:22px;margin-bottom:6px}
+.compress-card-title{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px}
+.compress-card-desc{font-size:11px;color:#888;line-height:1.5}
+.compress-note{margin-top:14px;background:#fff8f0;border:1px solid #fcd8a0;border-radius:9px;padding:11px 14px;font-size:12px;color:#92400e;line-height:1.6}
+.compress-note strong{color:#c2410c}
+
+/* CONVERTER PANEL */
+.converter-panel{display:none;background:#fff;border-radius:14px;border:1px solid #e0e0e0;padding:24px;max-width:500px;width:100%;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.converter-panel.show{display:block}
+.file-row{display:flex;align-items:center;gap:11px;margin-bottom:18px;padding:11px 13px;background:#f8f8f8;border-radius:10px;border:1px solid #ebebeb}
+.file-thumb{width:46px;height:46px;border-radius:7px;object-fit:cover;border:1px solid #e0e0e0;background:#ebebeb;flex-shrink:0}
+.file-info{flex:1;min-width:0;text-align:left}
+.file-name{font-size:13px;font-weight:600;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:11px;color:#888;margin-top:2px}
+.rm-btn{background:none;border:none;color:#bbb;cursor:pointer;font-size:17px;padding:4px;border-radius:6px;line-height:1;transition:color 0.15s}
+.rm-btn:hover{color:#e94444}
+
+.fmt-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+.fmt-group{flex:1}
+.fmt-group label{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:5px}
+.fmt-sel{width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid #ddd;background:#fff;font-size:13px;font-family:'Inter',sans-serif;font-weight:600;color:#1a1a1a;appearance:none;cursor:pointer;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23999' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;transition:border-color 0.2s}
+.fmt-sel:focus{border-color:#e94444}
+.swap-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid #ddd;background:#fff;color:#e94444;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+.swap-btn:hover{border-color:#e94444;background:#fff5f5;transform:rotate(180deg)}
+
+/* COMPRESS CONTROLS */
+.compress-controls{margin-bottom:14px}
+.ctrl-label{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.6px;display:flex;justify-content:space-between;margin-bottom:7px}
+.ctrl-label span{color:#e94444;font-weight:700;font-size:12px}
+input[type=range]{width:100%;appearance:none;height:4px;border-radius:4px;background:#e0e0e0;outline:none;cursor:pointer;margin-bottom:14px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#e94444;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1.5px #e94444}
+.size-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.preset-btn{padding:6px 12px;border-radius:7px;border:1.5px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:#555;font-family:'Inter',sans-serif;transition:all 0.15s}
+.preset-btn:hover,.preset-btn.sel{border-color:#e94444;color:#e94444;background:#fff5f5}
+.size-input-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.size-input-row label{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap}
+.size-input{padding:8px 10px;border-radius:8px;border:1.5px solid #ddd;background:#fff;font-size:13px;font-family:'Inter',sans-serif;font-weight:600;color:#1a1a1a;width:90px;outline:none;transition:border-color 0.2s}
+.size-input:focus{border-color:#e94444}
+.size-unit{font-size:12px;color:#888;font-weight:600}
+
+.qwrap{margin-bottom:14px}
+.action-btn{width:100%;padding:12px;border-radius:9px;border:none;background:#e94444;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:700;cursor:pointer;transition:background 0.15s,transform 0.1s;display:flex;align-items:center;justify-content:center;gap:7px}
+.action-btn:hover:not(:disabled){background:#d43c3c;transform:translateY(-1px)}
+.action-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.prog{display:none;margin-top:10px;height:3px;border-radius:3px;background:#ebebeb;overflow:hidden}
+.prog.show{display:block}
+.prog-fill{height:100%;width:0%;background:#e94444;border-radius:3px;transition:width 0.3s}
+.heic-note{background:#fff8f0;border:1px solid #fcd8a0;border-radius:8px;padding:8px 12px;font-size:11px;color:#a06010;margin-bottom:12px;display:none;text-align:left}
+.heic-note.show{display:block}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px 24px 22px;max-width:340px;width:100%;position:relative;animation:pop 0.25s cubic-bezier(0.34,1.56,0.64,1);text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.15)}
+@keyframes pop{from{transform:scale(0.88);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-x{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:#f0f0f5;border:1px solid #e0e0e0;color:#888;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:all 0.15s}
+.modal-x:hover{background:#ebebeb;color:#1a1a1a}
+.modal-emoji{font-size:42px;display:block;margin-bottom:10px}
+.modal-title{font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:5px}
+.modal-sub{font-size:12px;color:#888;margin-bottom:14px}
+.modal-info{background:#f8f8f8;border-radius:9px;padding:12px 14px;margin-bottom:14px;text-align:left}
+.mrow{display:flex;justify-content:space-between;font-size:12px;padding:2.5px 0}
+.mrow .k{color:#888}
+.mrow .v{font-weight:600;color:#1a1a1a}
+.mrow .good{color:#059669;font-weight:700}
+.mrow .bad{color:#e94444;font-weight:700}
+.dl-btn{width:100%;padding:12px;border-radius:9px;background:#e94444;color:#fff;font-size:14px;font-family:'Inter',sans-serif;font-weight:700;cursor:pointer;border:none;transition:background 0.15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.dl-btn:hover{background:#d43c3c}
+.again-btn{margin-top:8px;background:none;border:none;color:#aaa;font-size:12px;cursor:pointer;display:block;width:100%;text-align:center}
+.again-btn:hover{color:#555}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;z-index:200;background:#1a1a1a;color:#fff;border-radius:9px;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,0.2);transform:translateY(60px);opacity:0;transition:all 0.3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* FOOTER */
+footer{background:#fff;border-top:1px solid #e0e0e0;padding:14px 24px;width:100%}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer-copy{font-size:12px;color:#888}
+.footer-copy a{color:#e94444;text-decoration:none}
+.footer-dev{font-size:12px;color:#888}
+.footer-dev strong{color:#1a1a1a}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" onclick="showTool('home');return false">
+      <div class="ico">🔄</div>
+      ImageForge
+    </a>
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-convert" onclick="showTool('convert')">CONVERT IMAGE</button>
+      <button class="nav-link" id="nav-compress" onclick="showTool('compress')">COMPRESS IMAGE</button>
+    </div>
+    <div class="nav-right">
+      <div style="width:30px;height:30px;border-radius:50%;background:#eee;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer">👤</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== CONVERT TOOL ==================== -->
+<div id="tool-convert" class="page">
+  <h1>Convert Image files</h1>
+  <p class="sub">Select your image and choose output format. Fast, free &amp; private.</p>
+
+  <div class="upload-section" id="cv-upload">
+    <div class="upload-row">
+      <button class="upload-btn" onclick="document.getElementById('cv-file').click()">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path d="M12 3l8 8h-5v6H9v-6H4l8-8z"/></svg>
+        Select Image file
+      </button>
+    </div>
+    <p class="drop-hint">or drop image here</p>
+    <input type="file" id="cv-file" accept="image/*,.heic,.heif,.svg">
+
+    <!-- FORMAT TABLE -->
+    <div class="format-info">
+      <h3>📋 Supported Conversions</h3>
+      <div class="fmt-grid">
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-r">JPG</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">PNG · WEBP</span>
+          </div>
+          <div class="fmt-desc">Lossy photo to lossless PNG or modern WEBP format.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-b">PNG</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">JPG · WEBP</span>
+          </div>
+          <div class="fmt-desc">Lossless PNG to compressed JPG or modern WEBP.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-g">WEBP</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">JPG · PNG</span>
+          </div>
+          <div class="fmt-desc">Modern WEBP to widely supported JPG or PNG.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-p">SVG</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">PNG · JPG</span>
+          </div>
+          <div class="fmt-desc">Vector graphic to raster image — scalable to any size.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-o">GIF</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">PNG · JPG</span>
+          </div>
+          <div class="fmt-desc">Animated or static GIF — first frame exported.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-y">HEIC</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">JPG · PNG</span>
+          </div>
+          <div class="fmt-desc">iPhone HEIC photos to universal JPG or PNG.</div>
+        </div>
+        <div class="fmt-card">
+          <div class="fmt-card-top">
+            <span class="fmt-badge badge-r">BMP</span>
+            <span class="fmt-arrow">→</span>
+            <span class="fmt-target">PNG · JPG · WEBP</span>
+          </div>
+          <div class="fmt-desc">Legacy Windows bitmap to modern formats.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERTER PANEL -->
+  <div class="converter-panel" id="cv-panel">
+    <div class="file-row">
+      <img class="file-thumb" id="cv-thumb" src="" alt="">
+      <div class="file-info">
+        <div class="file-name" id="cv-name"></div>
+        <div class="file-meta" id="cv-meta"></div>
+      </div>
+      <button class="rm-btn" onclick="clearCV()">✕</button>
+    </div>
+
+    <div class="fmt-row">
+      <div class="fmt-group">
+        <label>From</label>
+        <select class="fmt-sel" id="cv-from">
+          <option value="auto">Auto detect</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WEBP</option>
+          <option value="gif">GIF</option>
+          <option value="svg">SVG</option>
+          <option value="heic">HEIC</option>
+          <option value="bmp">BMP</option>
+        </select>
+      </div>
+      <button class="swap-btn" onclick="swapCV()">⇄</button>
+      <div class="fmt-group">
+        <label>To</label>
+        <select class="fmt-sel" id="cv-to">
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WEBP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="qwrap" id="cv-qwrap">
+      <div class="ctrl-label">Quality <span id="cv-qval">92%</span></div>
+      <input type="range" min="10" max="100" value="92" step="1" id="cv-qslider">
+    </div>
+
+    <div class="heic-note" id="cv-heic">⚠️ <strong>HEIC:</strong> Browser support may vary. If it fails, export from Photos as JPG first.</div>
+
+    <button class="action-btn" id="cv-btn" onclick="doConvert()">Convert Image</button>
+    <div class="prog" id="cv-prog"><div class="prog-fill" id="cv-pfill"></div></div>
+  </div>
+</div>
+
+<!-- ==================== COMPRESS TOOL ==================== -->
+<div id="tool-compress" class="page" style="display:none">
+  <h1>Compress Image files</h1>
+  <p class="sub">Reduce file size or set a target size. Control quality &amp; dimensions.</p>
+
+  <div class="upload-section" id="cp-upload">
+    <div class="upload-row">
+      <button class="upload-btn" onclick="document.getElementById('cp-file').click()">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path d="M12 3l8 8h-5v6H9v-6H4l8-8z"/></svg>
+        Select Image file
+      </button>
+    </div>
+    <p class="drop-hint">or drop image here</p>
+    <input type="file" id="cp-file" accept="image/*,.heic,.heif">
+
+    <!-- COMPRESS INFO -->
+    <div class="compress-info">
+      <h3>🗜️ What you can do</h3>
+      <div class="compress-grid">
+        <div class="compress-card">
+          <div class="compress-card-icon">📉</div>
+          <div class="compress-card-title">Decrease file size</div>
+          <div class="compress-card-desc">Lower quality slider to reduce KB/MB. Great for web, email, or social media uploads.</div>
+        </div>
+        <div class="compress-card">
+          <div class="compress-card-icon">📈</div>
+          <div class="compress-card-title">Increase quality</div>
+          <div class="compress-card-desc">Raise quality to 90–100% for best visual result. File size will be larger.</div>
+        </div>
+        <div class="compress-card">
+          <div class="compress-card-icon">🎯</div>
+          <div class="compress-card-title">Target file size</div>
+          <div class="compress-card-desc">Enter a target KB value and we'll find the right quality automatically.</div>
+        </div>
+        <div class="compress-card">
+          <div class="compress-card-icon">📐</div>
+          <div class="compress-card-title">Resize dimensions</div>
+          <div class="compress-card-desc">Scale image to a custom width/height while keeping aspect ratio intact.</div>
+        </div>
+      </div>
+      <div class="compress-note">
+        <strong>Supported formats:</strong> JPG, PNG, WEBP, GIF, BMP — all compressed as JPG or WEBP output. PNG output keeps transparency. Quality slider controls compression: <strong>lower = smaller file, higher = better quality.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPRESS PANEL -->
+  <div class="converter-panel" id="cp-panel">
+    <div class="file-row">
+      <img class="file-thumb" id="cp-thumb" src="" alt="">
+      <div class="file-info">
+        <div class="file-name" id="cp-name"></div>
+        <div class="file-meta" id="cp-meta"></div>
+      </div>
+      <button class="rm-btn" onclick="clearCP()">✕</button>
+    </div>
+
+    <!-- Output format -->
+    <div style="margin-bottom:14px">
+      <div class="ctrl-label" style="margin-bottom:6px">Output Format</div>
+      <select class="fmt-sel" id="cp-fmt" style="max-width:200px">
+        <option value="jpg">JPG (smaller size)</option>
+        <option value="png">PNG (lossless)</option>
+        <option value="webp">WEBP (best ratio)</option>
+      </select>
+    </div>
+
+    <!-- Quality -->
+    <div class="compress-controls">
+      <div class="ctrl-label">Quality <span id="cp-qval">80%</span></div>
+      <input type="range" min="1" max="100" value="80" step="1" id="cp-qslider">
+    </div>
+
+    <!-- Target size -->
+    <div style="margin-bottom:14px">
+      <div class="ctrl-label" style="margin-bottom:8px">Quick Quality Presets</div>
+      <div class="size-presets">
+        <button class="preset-btn" onclick="setPreset(30,'Low — smallest file')">🗜️ Low (30%)</button>
+        <button class="preset-btn sel" onclick="setPreset(80,'Medium — balanced')">⚖️ Medium (80%)</button>
+        <button class="preset-btn" onclick="setPreset(92,'High — great quality')">✨ High (92%)</button>
+        <button class="preset-btn" onclick="setPreset(100,'Maximum — no loss')">💎 Max (100%)</button>
+      </div>
+    </div>
+
+    <!-- Custom target KB -->
+    <div style="margin-bottom:14px">
+      <div class="ctrl-label" style="margin-bottom:8px">Target File Size <span style="color:#999;font-size:10px;font-weight:400">(optional)</span></div>
+      <div class="size-input-row">
+        <label>Target</label>
+        <input type="number" class="size-input" id="cp-target" placeholder="e.g. 200" min="10">
+        <span class="size-unit">KB</span>
+        <button class="preset-btn" onclick="applyTarget()" style="margin-left:4px">Apply</button>
+      </div>
+    </div>
+
+    <!-- Resize -->
+    <div style="margin-bottom:16px">
+      <div class="ctrl-label" style="margin-bottom:8px">Resize <span style="color:#999;font-size:10px;font-weight:400">(optional — keeps aspect ratio)</span></div>
+      <div class="size-input-row">
+        <label>Width</label>
+        <input type="number" class="size-input" id="cp-width" placeholder="px" min="10">
+        <span class="size-unit">px</span>
+      </div>
+    </div>
+
+    <button class="action-btn" id="cp-btn" onclick="doCompress()">Compress Image</button>
+    <div class="prog" id="cp-prog"><div class="prog-fill" id="cp-pfill"></div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-copy">© ImageForge 2025 ® — Your Image Tool · Developed by <a href="#">Yoo Ijin</a></span>
+    <span class="footer-dev">Made with ❤️ by <strong>Yoo Ijin</strong></span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <span class="modal-emoji" id="m-emoji">✅</span>
+    <div class="modal-title" id="m-title">Done!</div>
+    <div class="modal-sub" id="m-sub">Your image is ready.</div>
+    <div class="modal-info" id="m-info"></div>
+    <button class="dl-btn" id="dl-btn">⬇ Download Image</button>
+    <button class="again-btn" onclick="closeModal()">Process another image</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-icon">✅</span><span id="t-msg"></span></div>
+
+<script>
+// ---- TOOL SWITCH ----
+function showTool(t){
+  document.getElementById('tool-convert').style.display=(t==='convert'||t==='home')?'flex':'none';
+  document.getElementById('tool-compress').style.display=(t==='compress')?'flex':'none';
+  document.getElementById('nav-convert').classList.toggle('active',t!=='compress');
+  document.getElementById('nav-compress').classList.toggle('active',t==='compress');
+}
+
+// ---- SHARED ----
+let cvFile=null, cpFile=null;
+
+function fmtB(b){
+  if(b<1024)return b+' B';
+  if(b<1048576)return(b/1024).toFixed(1)+' KB';
+  return(b/1048576).toFixed(2)+' MB';
+}
+
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  document.getElementById('t-msg').textContent=msg;
+  document.getElementById('t-icon').textContent=type==='e'?'❌':'✅';
+  t.className='toast show';setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+function showModal(blob,rows,title,sub){
+  document.getElementById('m-title').textContent=title||'Done!';
+  document.getElementById('m-sub').textContent=sub||'Your image is ready to download.';
+  document.getElementById('m-info').innerHTML=rows;
+  document.getElementById('dl-btn').onclick=()=>{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=blob._name||'image';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast('Download started!','s');
+  };
+  document.getElementById('modal').classList.add('show');
+}
+
+function animProg(pfillId,from,to,dur){
+  const el=document.getElementById(pfillId);
+  const s=performance.now();
+  function step(n){const p=Math.min((n-s)/dur,1);el.style.width=(from+(to-from)*p)+'%';if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+
+function cvgCanvas(file,mime,q,maxW){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      let w=img.naturalWidth,h=img.naturalHeight;
+      if(maxW&&w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');
+      if(mime==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
+      ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+      c.toBlob(b=>b?res(b):rej(new Error('Canvas failed')),mime,q);
+    };
+    img.onerror=()=>rej(new Error('Cannot load image.'));img.src=url;
+  });
+}
+
+function cvgSVG(file,mime){
+  return new Promise((res,rej)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const blob=new Blob([e.target.result],{type:'image/svg+xml'});
+      const url=URL.createObjectURL(blob);const img=new Image();
+      img.onload=()=>{
+        const w=img.width||800,h=img.height||600;
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+        c.toBlob(b=>b?res(b):rej(new Error('SVG failed')),mime,0.92);
+      };
+      img.onerror=()=>rej(new Error('SVG failed'));img.src=url;
+    };reader.readAsText(file);
+  });
+}
+
+// ---- CONVERT ----
+document.getElementById('cv-file').addEventListener('change',e=>{if(e.target.files[0])loadCV(e.target.files[0]);});
+document.getElementById('cv-qslider').addEventListener('input',()=>{
+  document.getElementById('cv-qval').textContent=document.getElementById('cv-qslider').value+'%';
+  const p=(document.getElementById('cv-qslider').value-10)/90;
+  document.getElementById('cv-qslider').style.background=`linear-gradient(90deg,#e94444 ${p*100}%,#e0e0e0 ${p*100}%)`;
+});
+document.getElementById('cv-qslider').dispatchEvent(new Event('input'));
+document.getElementById('cv-to').addEventListener('change',()=>{
+  document.getElementById('cv-qwrap').style.display=(document.getElementById('cv-to').value==='png')?'none':'block';
+});
+
+function loadCV(file){
+  cvFile=file;
+  const ext=file.name.split('.').pop().toLowerCase();
+  document.getElementById('cv-name').textContent=file.name;
+  document.getElementById('cv-meta').textContent=fmtB(file.size)+' · '+ext.toUpperCase();
+  const thumb=document.getElementById('cv-thumb');
+  if(ext==='svg'){thumb.src=URL.createObjectURL(file);}
+  else if(ext==='heic'||ext==='heif'){
+    thumb.src='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46"><rect width="46" height="46" rx="7" fill="%23ffeaea"/><text x="23" y="29" font-size="18" text-anchor="middle">📷</text></svg>';
+    document.getElementById('cv-heic').classList.add('show');
+  }else{
+    const r=new FileReader();r.onload=e=>{thumb.src=e.target.result;};r.readAsDataURL(file);
+    document.getElementById('cv-heic').classList.remove('show');
+  }
+  const fm={png:'png',jpg:'jpg',jpeg:'jpg',webp:'webp',gif:'gif',svg:'svg',heic:'heic',heif:'heic',bmp:'bmp'};
+  const tm={png:'jpg',jpg:'png',jpeg:'png',webp:'png',gif:'png',svg:'png',heic:'jpg',heif:'jpg',bmp:'png'};
+  if(fm[ext])document.getElementById('cv-from').value=fm[ext];
+  if(tm[ext])document.getElementById('cv-to').value=tm[ext];
+  document.getElementById('cv-qwrap').style.display=(document.getElementById('cv-to').value==='png')?'none':'block';
+  document.getElementById('cv-upload').style.display='none';
+  document.getElementById('cv-panel').classList.add('show');
+}
+
+function clearCV(){
+  cvFile=null;
+  document.getElementById('cv-panel').classList.remove('show');
+  document.getElementById('cv-upload').style.display='block';
+  document.getElementById('cv-file').value='';
+}
+
+function swapCV(){
+  const from=document.getElementById('cv-from').value;
+  const to=document.getElementById('cv-to').value;
+  if(from!=='auto'){const o=Array.from(document.getElementById('cv-to').options).map(x=>x.value);if(o.includes(from))document.getElementById('cv-to').value=from;}
+  if(to){const o=Array.from(document.getElementById('cv-from').options).map(x=>x.value);if(o.includes(to))document.getElementById('cv-from').value=to;}
+  document.getElementById('cv-qwrap').style.display=(document.getElementById('cv-to').value==='png')?'none':'block';
+}
+
+async function doConvert(){
+  if(!cvFile)return;
+  const btn=document.getElementById('cv-btn');
+  btn.disabled=true;btn.innerHTML='<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Converting…';
+  document.getElementById('cv-prog').classList.add('show');animProg('cv-pfill',0,40,400);
+  try{
+    const tf=document.getElementById('cv-to').value;
+    const q=parseInt(document.getElementById('cv-qslider').value)/100;
+    const mm={jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
+    const mime=mm[tf];
+    const ext=cvFile.name.split('.').pop().toLowerCase();
+    let blob;
+    if(ext==='svg')blob=await cvgSVG(cvFile,mime);
+    else blob=await cvgCanvas(cvFile,mime,q);
+    animProg('cv-pfill',70,100,300);
+    const fn=cvFile.name.replace(/\.[^.]+$/,'.')+tf;
+    blob._name=fn;
+    const sav=cvFile.size>0?Math.round((1-blob.size/cvFile.size)*100):0;
+    const ff=(document.getElementById('cv-from').value==='auto'?ext:document.getElementById('cv-from').value).toUpperCase();
+    const rows=`
+      <div class="mrow"><span class="k">File</span><span class="v" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn}</span></div>
+      <div class="mrow"><span class="k">Format</span><span class="v">${ff} → ${tf.toUpperCase()}</span></div>
+      <div class="mrow"><span class="k">Original</span><span class="v">${fmtB(cvFile.size)}</span></div>
+      <div class="mrow"><span class="k">New size</span><span class="v">${fmtB(blob.size)}</span></div>
+      ${sav>0?`<div class="mrow"><span class="k">Saved</span><span class="v good">${sav}% smaller 🎉</span></div>`:''}
+    `;
+    setTimeout(()=>{
+      showModal(blob,rows,'Conversion Complete!');
+      btn.disabled=false;btn.innerHTML='Convert Image';
+      document.getElementById('cv-prog').classList.remove('show');
+      document.getElementById('cv-pfill').style.width='0%';
+    },400);
+  }catch(err){
+    showToast('Failed: '+err.message,'e');
+    btn.disabled=false;btn.innerHTML='Convert Image';
+    document.getElementById('cv-prog').classList.remove('show');
+  }
+}
+
+// ---- COMPRESS ----
+document.getElementById('cp-file').addEventListener('change',e=>{if(e.target.files[0])loadCP(e.target.files[0]);});
+document.getElementById('cp-qslider').addEventListener('input',()=>{
+  const v=document.getElementById('cp-qslider').value;
+  document.getElementById('cp-qval').textContent=v+'%';
+  const p=(v-1)/99;
+  document.getElementById('cp-qslider').style.background=`linear-gradient(90deg,#e94444 ${p*100}%,#e0e0e0 ${p*100}%)`;
+});
+document.getElementById('cp-qslider').dispatchEvent(new Event('input'));
+
+function loadCP(file){
+  cpFile=file;
+  const ext=file.name.split('.').pop().toLowerCase();
+  document.getElementById('cp-name').textContent=file.name;
+  document.getElementById('cp-meta').textContent=fmtB(file.size)+' · '+ext.toUpperCase();
+  const thumb=document.getElementById('cp-thumb');
+  const r=new FileReader();r.onload=e=>{thumb.src=e.target.result;};r.readAsDataURL(file);
+  document.getElementById('cp-upload').style.display='none';
+  document.getElementById('cp-panel').classList.add('show');
+}
+
+function clearCP(){
+  cpFile=null;
+  document.getElementById('cp-panel').classList.remove('show');
+  document.getElementById('cp-upload').style.display='block';
+  document.getElementById('cp-file').value='';
+}
+
+function setPreset(val,label){
+  document.getElementById('cp-qslider').value=val;
+  document.getElementById('cp-qslider').dispatchEvent(new Event('input'));
+  document.querySelectorAll('.preset-btn').forEach(b=>{
+    b.classList.toggle('sel',b.textContent.includes('('+val+'%)'));
+  });
+}
+
+async function applyTarget(){
+  if(!cpFile)return;
+  const targetKB=parseInt(document.getElementById('cp-target').value);
+  if(!targetKB||targetKB<10){showToast('Enter a valid target KB value','e');return;}
+  const fmt=document.getElementById('cp-fmt').value;
+  const mime={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[fmt]||'image/jpeg';
+  let lo=1,hi=100,best=80;
+  for(let i=0;i<8;i++){
+    const mid=Math.round((lo+hi)/2);
+    const blob=await cvgCanvas(cpFile,mime,mid/100);
+    const kb=blob.size/1024;
+    if(kb<=targetKB){lo=mid;best=mid;}
+    else hi=mid;
+    if(hi-lo<=2)break;
+  }
+  document.getElementById('cp-qslider').value=best;
+  document.getElementById('cp-qslider').dispatchEvent(new Event('input'));
+  showToast(`Quality set to ${best}% for ~${targetKB}KB target`,'s');
+}
+
+async function doCompress(){
+  if(!cpFile)return;
+  const btn=document.getElementById('cp-btn');
+  btn.disabled=true;btn.innerHTML='<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Compressing…';
+  document.getElementById('cp-prog').classList.add('show');animProg('cp-pfill',0,40,400);
+  try{
+    const q=parseInt(document.getElementById('cp-qslider').value)/100;
+    const fmt=document.getElementById('cp-fmt').value;
+    const mime={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[fmt]||'image/jpeg';
+    const maxW=parseInt(document.getElementById('cp-width').value)||null;
+    const blob=await cvgCanvas(cpFile,mime,q,maxW);
+    animProg('cp-pfill',70,100,300);
+    const fn=cpFile.name.replace(/\.[^.]+$/,'_compressed.')+fmt;
+    blob._name=fn;
+    const diff=cpFile.size-blob.size;
+    const sav=cpFile.size>0?Math.round((1-blob.size/cpFile.size)*100):0;
+    const bigger=blob.size>cpFile.size;
+    const rows=`
+      <div class="mrow"><span class="k">File</span><span class="v" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fn}</span></div>
+      <div class="mrow"><span class="k">Quality used</span><span class="v">${Math.round(q*100)}%</span></div>
+      <div class="mrow"><span class="k">Original size</span><span class="v">${fmtB(cpFile.size)}</span></div>
+      <div class="mrow"><span class="k">New size</span><span class="v">${fmtB(blob.size)}</span></div>
+      ${bigger
+        ?`<div class="mrow"><span class="k">Result</span><span class="v bad">+${fmtB(Math.abs(diff))} larger (try lower quality)</span></div>`
+        :`<div class="mrow"><span class="k">Saved</span><span class="v good">${sav}% smaller — ${fmtB(Math.abs(diff))} saved 🎉</span></div>`}
+      ${maxW?`<div class="mrow"><span class="k">Width</span><span class="v">Resized to ${maxW}px</span></div>`:''}
+    `;
+    setTimeout(()=>{
+      showModal(blob,rows,'Compression Complete!');
+      btn.disabled=false;btn.innerHTML='Compress Image';
+      document.getElementById('cp-prog').classList.remove('show');
+      document.getElementById('cp-pfill').style.width='0%';
+    },400);
+  }catch(err){
+    showToast('Failed: '+err.message,'e');
+    btn.disabled=false;btn.innerHTML='Compress Image';
+    document.getElementById('cp-prog').classList.remove('show');
+  }
+}
+
+// Drag-drop on whole page
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{
+  e.preventDefault();
+  const f=e.dataTransfer.files[0];if(!f)return;
+  const cvVisible=document.getElementById('tool-convert').style.display!=='none';
+  if(cvVisible)loadCV(f); else loadCP(f);
+});
+</script>
+</body>
+</html>
